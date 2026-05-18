@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>小耳朵历险记 - 听觉冒险游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动文字影响美观 */
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Comic Neue', 'Comic Neue', 'Fredoka One', 'Segoe UI Emoji', 'Apple Color Emoji', cursive, sans-serif;
+            background: linear-gradient(145deg, #2b6e3c 0%, #1f5a2e 100%);
+            position: relative;
+        }
+
+        /* 卡通森林背景层 - 使用渐变 + 装饰元素，若无图片也能保持风格 */
+        .forest-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            /* 如果准备了背景图片，取消下面注释并替换路径 */
+            background-image: url('./assets/forest-bg.jpg'); 
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+        }
+
+        /* 手工绘制的云朵、树叶装饰 (纯CSS卡通感) */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 245, 0.85);
+            border-radius: 1000px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud1 {
+            width: 150px;
+            height: 80px;
+            top: 8%;
+            left: 5%;
+        }
+        .cloud1::before {
+            width: 70px;
+            height: 70px;
+            top: -35px;
+            left: 20px;
+        }
+        .cloud1::after {
+            width: 90px;
+            height: 90px;
+            top: -45px;
+            left: 70px;
+        }
+        .cloud2 {
+            width: 180px;
+            height: 90px;
+            bottom: 12%;
+            right: 6%;
+        }
+        .cloud2::before {
+            width: 80px;
+            height: 80px;
+            top: -40px;
+            left: 15px;
+        }
+        .cloud2::after {
+            width: 100px;
+            height: 100px;
+            top: -50px;
+            left: 80px;
+        }
+
+        /* 飘浮的树叶 */
+        .leaf {
+            position: absolute;
+            background: #5b8c5a;
+            width: 28px;
+            height: 20px;
+            border-radius: 80% 0 80% 0;
+            transform: rotate(45deg);
+            opacity: 0.6;
+            z-index: 1;
+        }
+        .leaf1 { top: 15%; left: 85%; }
+        .leaf2 { bottom: 20%; left: 10%; width: 38px; height: 26px; background: #7ba56e; transform: rotate(120deg);}
+        .leaf3 { top: 70%; left: 75%; width: 32px; height: 22px; background: #4a7742; transform: rotate(200deg);}
+        .leaf4 { top: 25%; left: 20%; }
+
+        /* 小蘑菇装饰 */
+        .mushroom {
+            position: absolute;
+            bottom: 5%;
+            left: 8%;
+            width: 45px;
+            height: 45px;
+            background: #e0b07f;
+            border-radius: 20px 20px 8px 8px;
+            z-index: 1;
+        }
+        .mushroom::before {
+            content: '';
+            position: absolute;
+            width: 55px;
+            height: 30px;
+            background: #d4704e;
+            border-radius: 50% 50% 35% 35%;
+            top: -22px;
+            left: -5px;
+        }
+        .mushroom::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #fce9cf;
+            border-radius: 50%;
+            top: -12px;
+            left: 15px;
+            box-shadow: 18px 4px 0 #fce9cf;
+        }
+
+        /* 主内容卡片 */
+        .main-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 700px;
+            background: rgba(255, 250, 225, 0.92);
+            backdrop-filter: blur(3px);
+            border-radius: 80px 80px 80px 40px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2), inset 0 2px 5px rgba(255,255,200,0.8);
+            text-align: center;
+            padding: 2rem 2rem 2.5rem;
+            z-index: 10;
+            border: 3px solid #ffd966;
+            transition: transform 0.2s ease;
+        }
+
+        /* 卡通标题 */
+        .game-title {
+            font-size: 3.2rem;
+            font-weight: bold;
+            color: #f9b81b;
+            text-shadow: 5px 5px 0 #a55310, 8px 8px 0 rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .game-title span {
+            display: inline-block;
+            animation: bounce 2s infinite ease;
+        }
+        /* 小鹿角装饰 */
+        .deer-icon {
+            font-size: 3rem;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        @keyframes bounce {
+            0%,100%{ transform: translateY(0);}
+            50%{ transform: translateY(-8px);}
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            background: #fff5df;
+            display: inline-block;
+            padding: 0.4rem 1.8rem;
+            border-radius: 60px;
+            color: #7a4c1a;
+            margin: 1rem 0;
+            font-weight: 500;
+            box-shadow: inset 0 -1px 0 #ffe2a4, 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        /* 描述文字 */
+        .description {
+            font-size: 1.1rem;
+            color: #4f2d0e;
+            background: #feeac1;
+            padding: 0.8rem;
+            border-radius: 50px;
+            margin: 1.2rem auto;
+            width: 90%;
+            line-height: 1.4;
+        }
+
+        /* 开始按钮 */
+        .start-btn {
+            background: #ffb347;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: inherit;
+            padding: 0.8rem 2.2rem;
+            margin-top: 1rem;
+            border-radius: 60px;
+            color: #fff9ea;
+            text-shadow: 2px 2px 0 #b4621a;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 0 #b4621a;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 6px 0 #b4621a;
+        }
+        .start-btn:hover {
+            background: #ffa01e;
+            transform: scale(0.98);
+            box-shadow: 0 7px 0 #b4621a;
+        }
+
+        /* 底部小动物脚印装饰 */
+        .footprints {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 2rem;
+            opacity: 0.5;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 响应式 */
+        @media (max-width: 550px) {
+            .game-title { font-size: 2.2rem; }
+            .start-btn { font-size: 1.4rem; padding: 0.6rem 1.5rem; }
+            .subtitle { font-size: 1rem; }
+            .description { font-size: 0.9rem; }
+            .main-card { width: 92%; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景层（可替换为图片） -->
+    <div class="forest-bg"></div>
+
+    <!-- CSS 卡通装饰: 云朵、树叶、蘑菇 -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="leaf leaf1"></div>
+    <div class="leaf leaf2"></div>
+    <div class="leaf leaf3"></div>
+    <div class="leaf leaf4"></div>
+    <div class="mushroom"></div>
+
+    <!-- 主内容卡片 -->
+    <div class="main-card">
+        <div class="game-title">
+            <span>🎵</span>
+            <span>小耳朵历险记</span>
+            <span>🦌</span>
+        </div>
+        <div class="subtitle">
+            🌲 森林听觉大冒险 🌲
+        </div>
+        <div class="description">
+            🐇 嗨！我是小鹿灵灵 ~ 欢迎来到奇妙的声音森林！<br>
+            在这里，你会听到不同频率的纯音，帮助小动物们完成听觉挑战。<br>
+            🌟 让我们一起发现耳朵的超能力吧！
+        </div>
+        <!-- 开始冒险按钮，点击后跳转到菜单页面 menu.html -->
+        <button class="start-btn" id="startBtn">
+            🐾 开始冒险 🐾
+        </button>
+    </div>
+
+    <div class="footprints">
+        🐾 🐾 🐾 🐾 🐾
+    </div>
+
+    <script>
+        // 简单添加点击音效反馈（可选，更生动）
+        const startButton = document.getElementById('startBtn');
+        
+        // 由于后续需要集成音频初始化，这里先做跳转
+        // 注意：正式的游戏页面需要在项目中创建 menu.html
+        startButton.addEventListener('click', () => {
+            // 添加一个小动画反馈
+            startButton.style.transform = 'scale(0.96)';
+            setTimeout(() => {
+                startButton.style.transform = '';
+            }, 120);
+            
+            // 模拟可爱的点击声音（需用户交互后才能播放web audio，此处不实际播放以避免报错）
+            // 跳转到菜单页面（请确保 menu.html 已创建）
+            // 如果后续暂时没有 menu.html，可先弹出提示，方便调试
+            window.location.href = 'menu.html';
+        });
+
+        // 可选: 预加载下一页面或者显示加载提示（不作强制）
+        console.log('🎮 小耳朵历险记 - 开始页面加载完成');
+    </script>
+</body>
+</html>

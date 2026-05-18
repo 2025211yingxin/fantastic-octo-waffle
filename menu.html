@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>小耳朵历险记 - 选择伙伴与声音觉察</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-family: 'Comic Neue', 'Fredoka One', 'Segoe UI Emoji', 'Apple Color Emoji', cursive, sans-serif;
+            background: linear-gradient(145deg, #2f6e3f 0%, #1d4d2a 100%);
+            position: relative;
+        }
+
+        /* 自定义滚动条 */
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+        body::-webkit-scrollbar-track {
+            background: #5a8f4c;
+            border-radius: 10px;
+        }
+        body::-webkit-scrollbar-thumb {
+            background: #ffcd94;
+            border-radius: 10px;
+        }
+
+        /* 背景层（允许叠加图片） */
+        .forest-bg-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            /* 若有背景图片可取消注释 */
+            background-image: url('./assets/forest-bg.jpg'); 
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* 装饰元素复用 */
+        .cloud {
+            position: fixed;
+            background: rgba(255, 250, 210, 0.7);
+            border-radius: 1000px;
+            z-index: 0;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud-left {
+            width: 180px;
+            height: 85px;
+            top: 12%;
+            left: -40px;
+        }
+        .cloud-left::before {
+            width: 80px;
+            height: 80px;
+            top: -35px;
+            left: 30px;
+        }
+        .cloud-left::after {
+            width: 100px;
+            height: 100px;
+            top: -50px;
+            left: 80px;
+        }
+        .cloud-right {
+            width: 200px;
+            height: 90px;
+            bottom: 15%;
+            right: -30px;
+        }
+        .cloud-right::before {
+            width: 90px;
+            height: 90px;
+            top: -40px;
+            left: 20px;
+        }
+        .cloud-right::after {
+            width: 110px;
+            height: 110px;
+            top: -55px;
+            left: 90px;
+        }
+
+        /* 主内容容器 */
+        .menu-container {
+            position: relative;
+            z-index: 5;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 2.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 标题区 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: #ffec9f;
+            text-shadow: 4px 4px 0 #b4621a;
+            background: rgba(46, 87, 42, 0.6);
+            display: inline-block;
+            padding: 0.3rem 1.8rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* 卡通动物选择区 */
+        .animals-section {
+            background: rgba(255, 245, 215, 0.9);
+            backdrop-filter: blur(5px);
+            border-radius: 60px 60px 40px 40px;
+            padding: 1.2rem 1rem;
+            margin: 1rem 0 1.8rem;
+            width: 100%;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+            border: 2px solid #ffda88;
+        }
+        .section-title {
+            font-size: 1.6rem;
+            text-align: center;
+            color: #8b5a2b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .animal-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 0.8rem 0;
+        }
+        .animal-card {
+            background: #fffef7;
+            border-radius: 40px;
+            padding: 0.7rem 1rem;
+            text-align: center;
+            min-width: 90px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: default;
+            box-shadow: 0 5px 0 #d4b47c;
+            border: 1px solid #ffe5b4;
+        }
+        .animal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+        .animal-emoji {
+            font-size: 3.2rem;
+            display: block;
+        }
+        .animal-name {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #855d36;
+            margin-top: 6px;
+        }
+
+        /* 声音觉察选项卡片 */
+        .sound-option-card {
+            background: rgba(255, 249, 225, 0.95);
+            backdrop-filter: blur(4px);
+            border-radius: 50px;
+            padding: 1.5rem;
+            margin: 0.8rem 0 1.5rem;
+            width: 100%;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+            border: 2px solid #ffcf7a;
+        }
+        .option-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #c16517;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        .rule-box {
+            background: #fef0da;
+            border-radius: 36px;
+            padding: 0.8rem 1.2rem;
+            margin: 1rem 0;
+            text-align: left;
+            font-size: 1rem;
+            color: #3b2a1f;
+            border-left: 8px solid #ffb347;
+        }
+        .rule-box p {
+            margin: 0.4rem 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .prep-status {
+            background: #e5ffd6;
+            border-radius: 60px;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            font-size: 1rem;
+        }
+        .status-item {
+            background: white;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        /* 按钮区域 */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+        .btn {
+            font-family: inherit;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 0.7rem 1.8rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 0 #9b6a3a;
+        }
+        .btn-primary {
+            background: #ffaa3c;
+            color: #fff7e8;
+            text-shadow: 2px 2px 0 #b4621a;
+        }
+        .btn-primary:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #9b6a3a;
+        }
+        .btn-secondary {
+            background: #95b87a;
+            color: #2f3e1f;
+            box-shadow: 0 6px 0 #5a7442;
+            text-shadow: none;
+        }
+        .btn-secondary:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #5a7442;
+        }
+        .btn:hover {
+            filter: brightness(0.96);
+        }
+
+        /* 额外提示 */
+        .hint {
+            font-size: 0.85rem;
+            background: rgba(0,0,0,0.4);
+            color: #fffaec;
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .page-header h1 { font-size: 1.8rem; }
+            .section-title { font-size: 1.3rem; }
+            .animal-emoji { font-size: 2.5rem; }
+            .animal-card { min-width: 70px; padding: 0.5rem; }
+            .btn { font-size: 1.1rem; padding: 0.5rem 1.2rem; }
+            .option-title { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景层 -->
+    <div class="forest-bg-menu"></div>
+    <!-- 云装饰 -->
+    <div class="cloud cloud-left"></div>
+    <div class="cloud cloud-right"></div>
+
+    <div class="menu-container">
+        <!-- 头部 -->
+        <div class="page-header">
+            <h1>🌟 冒险伙伴 & 听觉挑战 🌟</h1>
+        </div>
+
+        <!-- 卡通动物元素展示区 -->
+        <div class="animals-section">
+            <div class="section-title">
+                <span>🐾</span> 选择你的守护伙伴 <span>🐾</span>
+            </div>
+            <div class="animal-grid">
+                <div class="animal-card">
+                    <span class="animal-emoji">🐰</span>
+                    <span class="animal-name">跳跳兔</span>
+                </div>
+                <div class="animal-card">
+                    <span class="animal-emoji">🐻</span>
+                    <span class="animal-name">嘟嘟熊</span>
+                </div>
+                <div class="animal-card">
+                    <span class="animal-emoji">🦊</span>
+                    <span class="animal-name">灵灵狐</span>
+                </div>
+                <div class="animal-card">
+                    <span class="animal-emoji">🦉</span>
+                    <span class="animal-name">聪聪鸮</span>
+                </div>
+                <div class="animal-card">
+                    <span class="animal-emoji">🦌</span>
+                    <span class="animal-name">小鹿灵灵</span>
+                </div>
+                <div class="animal-card">
+                    <span class="animal-emoji">🐿️</span>
+                    <span class="animal-name">松松鼠</span>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 12px; font-size:0.9rem; color:#7a5a3a;">⭐ 点击开始测试后，他们会为你加油鼓劲！ ⭐</p>
+        </div>
+
+        <!-- 声音觉察选项核心区域 -->
+        <div class="sound-option-card">
+            <div class="option-title">
+                🔊 声音觉察挑战 🔊
+            </div>
+            <div class="rule-box">
+                <p>🎧 <strong>规则说明：</strong></p>
+                <p>✨ 1. 点击「播放声音」按钮，聆听纯音（250Hz~4000Hz 随机顺序）</p>
+                <p>👂 2. 听到声音后点击「我听到了」卡通图标，未听到点击「我没听到」</p>
+                <p>📊 3. 系统采用阶梯法自动调节响度（30~70dB HL），连续3次正确→降低5dB，连续2次错误→升高10dB</p>
+                <p>🏆 4. 测试结束后给出听力分级：达标 / 轻度薄弱 / 中度薄弱</p>
+            </div>
+            <div class="prep-status">
+                <div class="status-item">🌿 环境安静 🌿</div>
+                <div class="status-item">✅ 准备就绪 ✅</div>
+                <div class="status-item">📱 保持专注 📱</div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="startGameBtn">🎮 开始测试 🎮</button>
+                <button class="btn btn-secondary" id="viewHistoryBtn">📜 查看记录</button>
+            </div>
+            <div class="hint">
+                💡 提示：首次点击「开始测试」需要允许浏览器播放声音。整个测试约需5-8分钟，请保持安静环境~
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // 菜单页面的交互逻辑
+    const startBtn = document.getElementById('startGameBtn');
+    const historyBtn = document.getElementById('viewHistoryBtn');
+
+    // ---------- 守护伙伴选择功能 ----------
+    let selectedAnimal = null;
+    let selectedEmoji = null;
+    const animalCards = document.querySelectorAll('.animal-card');
+
+    // 为每个卡片添加点击事件
+    animalCards.forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // 移除所有卡片的高亮样式
+            animalCards.forEach(c => {
+                c.style.background = '#fffef7';
+                c.style.border = '1px solid #ffe5b4';
+            });
+            // 高亮当前卡片
+            card.style.background = '#ffefc0';
+            card.style.border = '2px solid #ffb347';
+            // 获取伙伴名称和emoji
+            selectedAnimal = card.querySelector('.animal-name').innerText;
+            selectedEmoji = card.querySelector('.animal-emoji').innerText;
+            // 可选：显示临时提示
+            const hintMsg = document.createElement('div');
+            hintMsg.textContent = `🐾 ${selectedAnimal} 成为你的伙伴啦！`;
+            hintMsg.style.position = 'fixed';
+            hintMsg.style.bottom = '20px';
+            hintMsg.style.left = '50%';
+            hintMsg.style.transform = 'translateX(-50%)';
+            hintMsg.style.background = '#f5e2b9';
+            hintMsg.style.padding = '6px 16px';
+            hintMsg.style.borderRadius = '40px';
+            hintMsg.style.zIndex = '999';
+            hintMsg.style.fontSize = '0.9rem';
+            hintMsg.style.boxShadow = '0 2px 8px rgba(0,0,0,0.2)';
+            document.body.appendChild(hintMsg);
+            setTimeout(() => hintMsg.remove(), 1500);
+        });
+    });
+
+    // 开始测试：保存所选伙伴到 localStorage，然后跳转
+    startBtn.addEventListener('click', () => {
+        startBtn.style.transform = 'scale(0.96)';
+        setTimeout(() => {
+            startBtn.style.transform = '';
+        }, 100);
+
+        // 检查是否选择了伙伴，如果没有选择，默认第一个伙伴
+        let finalAnimal = selectedAnimal;
+        let finalEmoji = selectedEmoji;
+        if (!finalAnimal) {
+            // 默认选择第一个动物
+            const firstCard = animalCards[0];
+            finalAnimal = firstCard.querySelector('.animal-name').innerText;
+            finalEmoji = firstCard.querySelector('.animal-emoji').innerText;
+            // 同时高亮第一个卡片
+            animalCards.forEach(c => c.style.background = '#fffef7');
+            firstCard.style.background = '#ffefc0';
+            firstCard.style.border = '2px solid #ffb347';
+            selectedAnimal = finalAnimal;
+            selectedEmoji = finalEmoji;
+        }
+
+        // 将伙伴信息存入 localStorage，供游戏页面读取
+        const partnerData = {
+            name: finalAnimal,
+            emoji: finalEmoji,
+            timestamp: Date.now()
+        };
+        localStorage.setItem('selectedPartner', JSON.stringify(partnerData));
+
+        // 跳转到游戏页面
+        window.location.href = 'game.html';
+    });
+
+    // 查看历史记录
+    historyBtn.addEventListener('click', () => {
+        const storedResult = localStorage.getItem('hearingTestResult');
+        if (storedResult) {
+            try {
+                const result = JSON.parse(storedResult);
+                alert(`📋 上次测试结果：\n平均阈值：${result.averageThreshold} dB HL\n正确率：${result.overallAccuracy}%\n评估等级：${result.overallLevel}\n\n详细报告可在结果页查看。`);
+            } catch(e) {
+                alert('无法读取历史记录，数据可能损坏。');
+            }
+        } else {
+            alert('暂无历史测试记录。请先完成一次“开始测试”～');
+        }
+    });
+
+    console.log('菜单页面加载完成，点击动物卡片即可选择守护伙伴！');
+</script>
+</body>
+</html>
